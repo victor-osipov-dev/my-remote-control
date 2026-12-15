@@ -250,6 +250,16 @@ TailRemote is an **opinionated, open-source** (not open-contribution) project ma
 
 <br />
 
+## Fork additions: public web relay (no VPN)
+
+This fork adds `relay/` — a small Node.js relay gateway that exposes a stock
+TailRemote host (Direct Network mode) through your own HTTPS domain with Basic
+Auth and no VPN client on the viewing device. It rewrites SDP ICE candidates to
+public relay UDP ports and forwards WebRTC packets transparently; the existing
+Tailscale / LAN / Direct Network behavior is unchanged. See
+[`relay/README.md`](relay/README.md) for architecture, deployment and security
+notes.
+
 ## Support
 
 If TailRemote replaced a paid remote desktop subscription or saved you a headache, consider supporting ongoing development:

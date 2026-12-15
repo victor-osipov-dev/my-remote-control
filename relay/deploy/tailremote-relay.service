@@ -1,0 +1,19 @@
+[Unit]
+Description=TailRemote Relay Gateway (public web access without VPN)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /opt/tailremote-relay/gateway.js
+EnvironmentFile=/etc/default/tailremote-relay
+Restart=always
+RestartSec=2
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

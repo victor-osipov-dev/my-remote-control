@@ -50,7 +50,8 @@ nginx :443 ──► gateway.js (127.0.0.1:8787)
   конфиг `/etc/default/tailremote-relay`, слушает `127.0.0.1:8787`.
 - Nginx: `remote.example.com` → `127.0.0.1:8787`, Let's Encrypt сертификат,
   Basic Auth (`/etc/nginx/tailremote.htpasswd`), заголовок `Origin` для хоста
-  переписывается в `http://$host`, токен Direct-режима подставляется в `location = /`.
+  переписывается в `http://$host`, токен Direct-режима выдаётся постоянной
+  HttpOnly-cookie `tr_direct` на все ответы (включая deep links `/display/...`).
 - UFW: `40000:40255/udp` (128 пар портов для сессий) и стандартные 80/443.
 - ПК: TailRemote Direct Network на `0.0.0.0:7444`; пользовательский SSH-туннель
   `%LOCALAPPDATA%\TailRemoteRelay\tunnel.cmd` (исходящий `ssh -R 127.0.0.1:17444:127.0.0.1:7444`)
@@ -102,9 +103,13 @@ sudo nginx -t && sudo systemctl reload nginx
 
 - **Пароль сайта** хранится только как APR1-хеш в `/etc/nginx/tailremote.htpasswd`.
   Сменить: повторить команду `openssl passwd -apr1` и перезагрузить nginx.
-- **Токен Direct-режима** подставляется в `location = /` nginx и не виден в адресной
-  строке браузера. При ротации (`tailremote direct rotate-token`) обновите его в
-  `/etc/nginx/sites-available/remote-fimdi.conf` и перезагрузите nginx.
+- **Токен Direct-режима** не виден в адресной строке браузера: nginx скрывает
+  сессионную `Set-Cookie` хоста (`proxy_hide_header Set-Cookie`) и сам выставляет
+  постоянную `tr_direct=...; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure`
+  на каждый ответ, включая deep links вида `/display/DISPLAY1`. Без этого при
+  открытии deep-link или после перезапуска браузера TailRemote показывал экран
+  «Access token». При ротации (`tailremote direct rotate-token`) обновите токен
+  в `add_header Set-Cookie` и `location = /` конфига nginx и перезагрузите nginx.
 - Шлюз слушает только `127.0.0.1:8787`; наружу открыт только nginx 443 и диапазон
   UDP relay-портов. Relay-порты используются только при активном сеансе; пары портов
   выделяются из случайного места диапазона. Неактивные сессии закрываются через

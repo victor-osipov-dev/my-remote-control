@@ -111,6 +111,11 @@ sudo nginx -t && sudo systemctl reload nginx
 нужный `Cookie` апстриму (`proxy_set_header Cookie "tr_direct=..."`), поэтому
 cookie разных ПК в одном браузере не конфликтуют.
 
+Важно: `proxy_set_header Cookie` должен быть в **каждом** server-блоке, включая
+основной `remote-fimdi.conf` на 443, а не только во втором. Иначе при переходе
+между вкладками браузер перезаписывает общий для хоста `tr_direct` (куки не
+разделяются по портам), и основной ПК начинает отвечать `401` и просить пароль.
+
 | | ПК №1 | ПК №2 (пример) |
 |---|---|---|
 | HTTPS (nginx) | `443` | `8447` |
@@ -166,7 +171,8 @@ cookie разных ПК в одном браузере не конфликту�
      (server на 80 для второго порта не нужен);
    - `proxy_pass http://127.0.0.1:8787` → `http://127.0.0.1:8788` (в обоих `location`);
    - токен в `add_header Set-Cookie` и в `location = /` (`?token=...`);
-   - добавьте в server-блок `proxy_set_header Cookie "tr_direct=<DIRECT_TOKEN>";`;
+   - убедитесь, что в server-блоке есть `proxy_set_header Cookie "tr_direct=<DIRECT_TOKEN>";`
+     (и в основном `remote-fimdi.conf` на 443 тоже — со своим токеном);
    - при желании отдельный `ssl_session_cache shared:tailremote_ssl_2:10m;`.
 
    Включите сайт:

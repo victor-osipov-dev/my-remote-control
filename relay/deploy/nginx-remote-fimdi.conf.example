@@ -45,6 +45,11 @@ server {
     proxy_set_header Host $host;
     # The Direct host expects Origin: http://<Host> even when served over HTTPS.
     proxy_set_header Origin http://$host;
+    # Force this instance's Direct token upstream. Cookies are keyed by host,
+    # not by port, so when several devices share one hostname on different
+    # ports (e.g. :443 and :8447) switching tabs overwrites the single
+    # tr_direct browser cookie and the other device would return 401.
+    proxy_set_header Cookie "tr_direct=<DIRECT_TOKEN>";
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header Upgrade $http_upgrade;
